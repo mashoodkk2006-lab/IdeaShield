@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IdeaShield</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        :root {
+            --primary: #8C7AE6;
+            --primary-hover: #7F6CD6;
+            --secondary: #FDA7DF;
+            --bg-color: #F8F6FC;
+            --card-bg: rgba(255, 255, 255, 0.6);
+            --text-main: #1d1d1f;
+            /* Apple default text */
+            --text-muted: #86868b;
+            --shadow-soft: 0 16px 48px rgba(0, 0, 0, 0.08);
+            --border-color: rgba(255, 255, 255, 0.4);
+            --border-radius: 28px;
+            --transition: 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        body.dark-mode {
+            --bg-color: #000000;
+            --card-bg: rgba(20, 20, 20, 0.6);
+            --text-main: #f5f5f7;
+            --text-muted: #86868b;
+            --shadow-soft: 0 16px 48px rgba(0, 0, 0, 0.4);
+            --border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition);
+        }
+
+        html,
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            position: relative;
+            min-height: -webkit-fill-available; /* Better for mobile viewport */
+        }
+
+        /* Animated Background Blobs */
+        .bg-blobs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            animation: moveBlob 20s infinite alternate ease-in-out;
+        }
+
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: #8C7AE6;
+            top: -100px;
+            left: -100px;
+        }
+
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: #FDA7DF;
+            bottom: -150px;
+            right: -150px;
+            animation-duration: 25s;
+        }
+
+        .blob-3 {
+            width: 300px;
+            height: 300px;
+            background: #A291F0;
+            top: 40%;
+            left: 50%;
+            animation-duration: 18s;
+        }
+
+        @keyframes moveBlob {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(100px, 50px) scale(1.1);
+            }
+
+            100% {
+                transform: translate(-50px, 150px) scale(0.9);
+            }
+        }
+
+        .screen {
+            display: none;
+            opacity: 0;
+            padding-bottom: 110px; /* Prevent content from being hidden behind fixed nav */
+            width: 100%;
+            flex-direction: column;
+            justify-content: flex-start;
+            min-height: 100vh;
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            animation: appleEntrance 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        @keyframes appleEntrance {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .btn {
+            padding: 16px 24px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #a291f0 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(140, 122, 230, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(140, 122, 230, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary) 0%, #ffbcf0 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(253, 167, 223, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(253, 167, 223, 0.4);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .icon-btn,
+        .back-btn {
+            background: var(--card-bg);
+            border: none;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: var(--border-radius);
+            padding: 40px 24px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--border-color);
+            margin: 20px auto;
+            max-width: 450px;
+            position: relative;
+        }
+
+        .card h2 {
+            margin-bottom: 25px;
+            text-align: center;
+            color: var(--primary);
+            font-size: 28px;
+        }
+
+        .card .back-btn {
+            position: absolute;
+            left: 24px;
+            top: -20px;
+        }
+
+        .card p.subtext {
+            text-align: center;
+            margin-top: 24px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .card a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .input-group input,
+        .input-group textarea,
+        .input-group select {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            background: var(--card-bg);
+            font-size: 15px;
+            outline: none;
+            transition: var(--transition);
+            color: var(--text-main);
+        }
+
+        body.dark-mode .input-group input,
+        body.dark-mode .input-group textarea,
+        body.dark-mode .input-group select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus,
+        .input-group select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(140, 122, 230, 0.2);
+            /* Keep background consistent in both modes */
+        }
+        
+        body.dark-mode .input-group input:focus,
+        body.dark-mode .input-group textarea:focus,
+        body.dark-mode .input-group select:focus {
+            background: rgba(255, 255, 255, 0.08); /* Slight highlight */
+        }
+
+        /* Dashboard & Header */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            background: var(--card-bg);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .idea-item {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            margin-bottom: 15px;
+            border-left: 6px solid var(--primary);
+            box-shadow: var(--shadow-soft);
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .idea-item .title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .idea-item .meta {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #ffffff;
+            display: none; /* Initially hidden, controlled by JS */
+            justify-content: space-around;
+            padding: 14px 20px;
+            padding-bottom: env(safe-area-inset-bottom, 14px);
+            border-top-left-radius: 28px;
+            border-top-right-radius: 28px;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.08);
+            z-index: 10000;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        body.dark-mode .bottom-nav {
+            background: #121212 !important;
+            border-top-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #86868b;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            flex: 1;
+        }
+
+        .nav-btn.active {
+            color: var(--primary) !important;
+        }
+        
+        body.dark-mode .nav-btn {
+            color: #86868b;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2ed573;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: 0.5s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            bottom: 100px;
+        }
+
+        /* Profile Dropdown */
+        .profile-container {
+            position: relative;
+        }
+
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--card-bg);
+            border: none;
+            padding: 6px 14px 6px 6px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .profile-trigger:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.02);
+        }
+
+        .profile-uname {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            max-width: 90px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 220px;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px var(--shadow-soft);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 1001;
+            transform-origin: top right;
+            animation: dropdownScale 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .profile-dropdown.active {
+            display: flex;
+        }
+
+        @keyframes dropdownScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .profile-dropdown .user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dropdown-logout {
+            background: rgba(255, 71, 87, 0.1);
+            color: #ff4757;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 22px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--primary);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(18px);
+        }
+
+        /* Home Specific Fixes */
+        #home-screen {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .logo-icon {
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: inline-flex;
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 30px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        /* Mobile Specific Overrides */
+        @media (max-width: 480px) {
+            .card {
+                padding: 30px 20px;
+                margin: 15px;
+                width: calc(100% - 30px);
+            }
+
+            .cert-border {
+                padding: 40px 20px;
+            }
+
+            .cert-title {
+                font-size: 24px;
+            }
+
+            .cert-header h2 {
+                font-size: 24px;
+            }
+
+            .main-header h2 {
+                font-size: 20px;
+            }
+
+            #home-screen h1 {
+                font-size: 34px !important;
+            }
+
+            .profile-uname {
+                display: none;
+            }
+
+            /* Hide name on v. small screens */
+            .profile-trigger {
+                padding: 6px;
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #certificate-screen,
+            #certificate-screen * {
+                visibility: visible;
+            }
+
+            #certificate-screen {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            .cert-actions,
+            .main-header,
+            .bottom-nav {
+                display: none !important;
+            }
+
+            .cert-border {
+                box-shadow: none !important;
+                border: 2px solid #ccc !important;
+                /* for print */
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="toast" class="toast">Success!</div>
+
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <section id="home-screen" class="screen active">
+        <div style="padding: 24px; text-align: center; width: 100%;">
+            <div class="logo-icon"><span class="material-icons-outlined" style="font-size: 64px;">security</span></div>
+            <h1 style="font-size: 40px; color: var(--primary); margin-bottom: 8px; font-weight: 800; letter-spacing: -1px;">IdeaShield</h1>
+            <p style="color: var(--text-muted); margin-bottom: 40px; font-size: 17px; font-weight: 500;">Secure Your Intellectual Property</p>
+            <div style="display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 320px; margin: 0 auto;">
+                <button class="btn btn-primary" onclick="showScreen('login-screen')">Sign In</button>
+                <button class="btn btn-outline" style="border: none; background: rgba(140, 122, 230, 0.08);" onclick="showScreen('signup-screen')">Create Account</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="signup-screen" class="screen" style="display: none;">
+        <div style="padding: 20px; width: 100%; max-width: 450px; margin: 0 auto; margin-top: 10px;">
+            <div class="card">
+                <button class="back-btn" onclick="showScreen('home-screen')"><span
+                        class="material-icons-outlined">arrow_back</span></button>
+                <h2>Create Account</h2>
+                <form id="signup-form">
+                    <div class="input-group">
+                        <label>Username</label>
+                        <input type="text" id="signup-username" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" id="signup-email" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" id="signup-password" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Confirm Password</label>
+                        <input type="password" id="signup-confirm" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Sign Up</button>
+                </form>
+                <p class="subtext">Already have an account? <a onclick="showScreen('login-screen')">Login</a></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="login-screen" class="screen" style="display: none;">
+        <div style="padding: 20px; width: 100%; max-width: 450px; margin: 0 auto; margin-top: 10px;">
+            <div class="card">
+                <button class="back-btn" onclick="showScreen('home-screen')"><span
+                        class="material-icons-outlined">arrow_back</span></button>
+                <h2>Welcome Back</h2>
+                <form id="login-form">
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                </form>
+                <p class="subtext">Don't have an account? <a onclick="showScreen('signup-screen')">Sign up</a></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="submit-screen" class="screen" style="display: none;">
+        <header class="main-header">
+            <h2 style="color:var(--primary); display:flex; align-items:center; gap:8px;"><span
+                    class="material-icons-outlined">shield</span> IdeaShield</h2>
+            <div class="profile-container">
+                <button class="profile-trigger" onclick="toggleProfile(event)">
+                    <div class="profile-avatar" id="avatar-s">U</div>
+                    <span class="profile-uname" id="uname-s">User</span>
+                </button>
+                <div class="profile-dropdown" id="dropdown-s">
+                    <div class="user-info">
+                        <div class="group">
+                            <span class="label">Username</span>
+                            <span class="val" id="drop-uname-s">User</span>
+                        </div>
+                        <div class="group">
+                            <span class="label">Email</span>
+                            <span class="val" id="drop-email-s">email@example.com</span>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--border-color);">
+                            <span class="label" style="font-size:12px;">Dark Mode</span>
+                            <label class="switch">
+                                <input type="checkbox" class="theme-toggle-cb" onchange="toggleTheme(event)">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <button class="dropdown-logout" onclick="logout()">
+                        <span class="material-icons-outlined" style="font-size:18px;">logout</span> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+        <div class="card" style="margin-top: 0;">
+            <h2>Secure an Idea</h2>
+            <form id="idea-form">
+                <div class="input-group">
+                    <label>Idea Title</label>
+                    <input type="text" id="idea-title" required>
+                </div>
+                <div class="input-group">
+                    <label>Category</label>
+                    <select id="idea-category" required>
+                        <option value="AI">AI</option>
+                        <option value="App">Mobile App</option>
+                        <option value="Web">Web Platform</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Description</label>
+                    <textarea id="idea-desc" rows="4" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Protect Idea</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="dashboard-screen" class="screen" style="display: none;">
+        <header class="main-header">
+            <h2 style="color:var(--primary); display:flex; align-items:center; gap:8px;"><span
+                    class="material-icons-outlined">shield</span> Dashboard</h2>
+            <div class="profile-container">
+                <button class="profile-trigger" onclick="toggleProfile(event)">
+                    <div class="profile-avatar" id="avatar-d">U</div>
+                    <span class="profile-uname" id="uname-d">User</span>
+                </button>
+                <div class="profile-dropdown" id="dropdown-d">
+                    <div class="user-info">
+                        <div class="group">
+                            <span class="label">Username</span>
+                            <span class="val" id="drop-uname-d">User</span>
+                        </div>
+                        <div class="group">
+                            <span class="label">Email</span>
+                            <span class="val" id="drop-email-d">email@example.com</span>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--border-color);">
+                            <span class="label" style="font-size:12px;">Dark Mode</span>
+                            <label class="switch">
+                                <input type="checkbox" class="theme-toggle-cb" onchange="toggleTheme(event)">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <button class="dropdown-logout" onclick="logout()">
+                        <span class="material-icons-outlined" style="font-size:18px;">logout</span> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+        <div style="padding: 0 20px 100px; max-width:600px; margin:0 auto;" id="idea-list">
+            <!-- Ideas injected here -->
+        </div>
+        </div>
+    </section>
+
+    <section id="certificate-screen" class="screen" style="display: none;">
+        <header class="main-header">
+            <h2 style="color:var(--primary); display:flex; align-items:center; gap:8px;">
+                <span class="material-icons-outlined">workspace_premium</span> Certificate
+            </h2>
+            <div class="profile-container">
+                <button class="profile-trigger" onclick="toggleProfile(event)">
+                    <div class="profile-avatar" id="avatar-c">U</div>
+                    <span class="profile-uname" id="uname-c">User</span>
+                </button>
+                <div class="profile-dropdown" id="dropdown-c">
+                    <div class="user-info">
+                        <div class="group">
+                            <span class="label">Username</span>
+                            <span class="val" id="drop-uname-c">User</span>
+                        </div>
+                        <div class="group">
+                            <span class="label">Email</span>
+                            <span class="val" id="drop-email-c">email@example.com</span>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--border-color);">
+                            <span class="label" style="font-size:12px;">Dark Mode</span>
+                            <label class="switch">
+                                <input type="checkbox" class="theme-toggle-cb" onchange="toggleTheme(event)">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <button class="dropdown-logout" onclick="logout()">
+                        <span class="material-icons-outlined" style="font-size:18px;">logout</span> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+        <div class="standalone w-100">
+            <div class="certificate-container">
+                <div class="cert-border" id="print-area">
+                    <div class="cert-header">
+                        <div class="cert-icon"><span class="material-icons-outlined"
+                                style="font-size: 56px;">verified_user</span></div>
+                        <h2>Certificate of Record</h2>
+                    </div>
+                    <p class="cert-intro">This certifies that the intellectual property idea titled</p>
+                    <h3 class="cert-title" id="cert-title-display">Idea Title</h3>
+                    <p class="cert-text">was submitted and secured by</p>
+                    <div id="cert-user-name">User Name</div>
+                    <p class="cert-text">establishing proof of registration on the IdeaShield platform.</p>
+
+                    <div class="cert-footer">
+                        <div class="cert-detail">
+                            <span class="label">Date & Time</span>
+                            <span class="value" id="cert-timestamp">...</span>
+                        </div>
+                        <div class="cert-detail" style="text-align: right;">
+                            <span class="label">Unique ID</span>
+                            <span class="value" id="cert-id">...</span>
+                        </div>
+                    </div>
+
+                    <div class="cert-seal">
+                        <div class="seal-inner">Secured<br>Data</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cert-actions">
+                <button class="btn btn-primary" onclick="downloadCertificate()">
+                    <span class="material-icons-outlined" style="margin-right: 8px;">download</span> Download
+                    Certificate
+                </button>
+                <button class="btn btn-outline" style="margin-top: 15px; width: auto;"
+                    onclick="showScreen('dashboard-screen')">
+                    Back to Dashboard
+                </button>
+            </div>
+        </div>
+        </div>
+    </section>
+
+    <nav class="bottom-nav" id="global-bottom-nav">
+        <button class="nav-btn" onclick="showScreen('submit-screen')">
+            <span class="material-icons-outlined">add_circle_outline</span>
+            <span>Submit</span>
+        </button>
+        <button class="nav-btn" onclick="showScreen('dashboard-screen')">
+            <span class="material-icons-outlined">dashboard</span>
+            <span>Dashboard</span>
+        </button>
+    </nav>
+
+    <script>
+        (function () {
+            var currentUser = null;
+
+            // Load Theme
+            (function initTheme() {
+                var theme = localStorage.getItem('IS_Theme') || 'light';
+                if (theme === 'dark') {
+                    document.body.classList.add('dark-mode');
+                }
+                setTimeout(() => {
+                    var toggles = document.querySelectorAll('.theme-toggle-cb');
+                    toggles.forEach(t => t.checked = (theme === 'dark'));
+                }, 100);
+            })();
+
+            window.toggleTheme = function (e) {
+                var isDark = e.target.checked;
+                if (isDark) {
+                    document.body.classList.add('dark-mode');
+                    localStorage.setItem('IS_Theme', 'dark');
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    localStorage.setItem('IS_Theme', 'light');
+                }
+                // Sync all toggles
+                var toggles = document.querySelectorAll('.theme-toggle-cb');
+                toggles.forEach(t => t.checked = isDark);
+            };
+
+            window.showScreen = function (id) {
+                var screens = document.querySelectorAll('.screen');
+                for (var i = 0; i < screens.length; i++) {
+                    screens[i].classList.remove('active');
+                    screens[i].style.display = 'none';
+                }
+                var activeScreen = document.getElementById(id);
+                activeScreen.classList.add('active');
+                activeScreen.style.display = 'flex';
+                window.scrollTo(0, 0);
+
+                // Global Nav Control
+                const globalNav = document.getElementById('global-bottom-nav');
+                const navScreens = ['submit-screen', 'dashboard-screen', 'certificate-screen'];
+                
+                if (navScreens.includes(id)) {
+                    globalNav.style.display = 'flex';
+                    const btns = globalNav.querySelectorAll('.nav-btn');
+                    btns.forEach(btn => {
+                        const onclick = btn.getAttribute('onclick');
+                        const isSubmit = onclick.includes('submit-screen');
+                        const isDashboard = onclick.includes('dashboard-screen');
+                        
+                        btn.classList.remove('active');
+                        const icon = btn.querySelector('.material-icons-outlined');
+                        
+                        if (isSubmit) {
+                            if (id === 'submit-screen') {
+                                btn.classList.add('active');
+                                icon.innerText = 'add_circle';
+                            } else {
+                                icon.innerText = 'add_circle_outline';
+                            }
+                        } else if (isDashboard) {
+                            if (id === 'dashboard-screen' || id === 'certificate-screen') {
+                                btn.classList.add('active');
+                            }
+                        }
+                    });
+                } else {
+                    globalNav.style.display = 'none';
+                }
+
+                if (id === 'dashboard-screen') renderIdeas();
+                updateProfileUI();
+            };
+
+            window.toggleProfile = function (e) {
+                e.stopPropagation();
+                var dropdowns = document.querySelectorAll('.profile-dropdown');
+                var current = e.currentTarget.nextElementSibling;
+                var isActive = current.classList.contains('active');
+
+                // Close others
+                dropdowns.forEach(d => d.classList.remove('active'));
+
+                if (!isActive) current.classList.add('active');
+            };
+
+            document.addEventListener('click', function () {
+                var dropdowns = document.querySelectorAll('.profile-dropdown');
+                dropdowns.forEach(d => d.classList.remove('active'));
+            });
+
+            window.updateProfileUI = function () {
+                if (!currentUser) return;
+                var name = currentUser.username || 'User';
+                var initial = name.charAt(0).toUpperCase();
+
+                var screens = ['s', 'd', 'c'];
+                screens.forEach(s => {
+                    var av = document.getElementById('avatar-' + s);
+                    var un = document.getElementById('uname-' + s);
+                    var d_un = document.getElementById('drop-uname-' + s);
+                    var d_em = document.getElementById('drop-email-' + s);
+
+                    if (av) av.innerText = initial;
+                    if (un) un.innerText = name;
+                    if (d_un) d_un.innerText = name;
+                    if (d_em) d_em.innerText = currentUser.email;
+                });
+            };
+
+            window.showToast = function (msg) {
+                var t = document.getElementById('toast');
+                t.innerText = msg;
+                t.classList.add('show');
+                setTimeout(function () { t.classList.remove('show'); }, 3000);
+            };
+
+            window.logout = function () {
+                currentUser = null;
+                localStorage.removeItem('IS_CurrentUser');
+                showScreen('home-screen');
+                showToast('Logged out');
+            };
+
+            // Persistent Session
+            var session = localStorage.getItem('IS_CurrentUser');
+            if (session) {
+                try {
+                    currentUser = JSON.parse(session);
+                    // If already logged in, we could potentially skip home screen, 
+                    // but following existing flow for now.
+                } catch (e) { }
+            }
+
+            // Forms
+            document.getElementById('signup-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var username = document.getElementById('signup-username').value;
+                var email = document.getElementById('signup-email').value;
+                var pwd = document.getElementById('signup-password').value;
+                var cpwd = document.getElementById('signup-confirm').value;
+
+                if (pwd !== cpwd) { alert('Passwords do not match'); return; }
+
+                var users = [];
+                try { users = JSON.parse(localStorage.getItem('IS_Users')) || []; } catch (err) { }
+
+                if (users.find(u => u.email === email)) {
+                    alert('Email already registered');
+                    return;
+                }
+
+                users.push({ username: username, email: email, password: pwd });
+                localStorage.setItem('IS_Users', JSON.stringify(users));
+
+                document.getElementById('signup-form').reset();
+                showToast('Account created successfully!');
+                setTimeout(function () { showScreen('login-screen'); }, 1000);
+            });
+
+            document.getElementById('login-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var email = document.getElementById('login-email').value;
+                var password = document.getElementById('login-password').value;
+
+                var users = [];
+                try { users = JSON.parse(localStorage.getItem('IS_Users')) || []; } catch (err) { }
+
+                var user = users.find(u => u.email === email && u.password === password);
+
+                if (user) {
+                    currentUser = user;
+                    localStorage.setItem('IS_CurrentUser', JSON.stringify(user));
+                    document.getElementById('login-form').reset();
+                    showToast('Login successful!');
+                    setTimeout(function () { showScreen('submit-screen'); }, 1000);
+                } else {
+                    alert('Invalid email or password');
+                }
+            });
+
+            document.getElementById('idea-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var idea = {
+                    id: 'IS-' + Math.random().toString(36).substr(2, 6).toUpperCase(),
+                    title: document.getElementById('idea-title').value,
+                    category: document.getElementById('idea-category').value,
+                    desc: document.getElementById('idea-desc').value,
+                    timestamp: new Date().toLocaleString(),
+                    user: (currentUser && currentUser.username) ? currentUser.username : 'User'
+                };
+
+                var ideas = [];
+                try { ideas = JSON.parse(localStorage.getItem('IS_Ideas')) || []; } catch (err) { }
+                ideas.push(idea);
+                localStorage.setItem('IS_Ideas', JSON.stringify(ideas));
+
+                document.getElementById('idea-form').reset();
+                showToast('Idea securely saved!');
+
+                setTimeout(function () { showScreen('dashboard-screen'); }, 1500);
+            });
+
+            window.openCertificate = function (id) {
+                var ideas = [];
+                try { ideas = JSON.parse(localStorage.getItem('IS_Ideas')) || []; } catch (err) { }
+                var idea = ideas.find(function (i) { return i.id === id; });
+                if (idea) {
+                    renderCertificate(idea);
+                    showScreen('certificate-screen');
+                }
+            };
+
+            window.renderCertificate = function (idea) {
+                document.getElementById('cert-title-display').innerText = idea.title;
+                document.getElementById('cert-user-name').innerText = idea.user || 'User';
+                document.getElementById('cert-timestamp').innerText = idea.timestamp;
+                document.getElementById('cert-id').innerText = idea.id;
+
+                // Print specific display adjustment
+                var area = document.getElementById('print-area');
+                area.style.background = 'white';
+                area.style.color = '#2c3e50';
+                area.style.border = '2px solid #eee';
+            };
+
+            window.downloadCertificate = function () {
+                window.print();
+            };
+
+            window.deleteIdea = function (id) {
+                if (confirm('Delete this idea?')) {
+                    var ideas = [];
+                    try { ideas = JSON.parse(localStorage.getItem('IS_Ideas')) || []; } catch (err) { }
+                    ideas = ideas.filter(function (i) { return i.id !== id; });
+                    localStorage.setItem('IS_Ideas', JSON.stringify(ideas));
+                    renderIdeas();
+                }
+            };
+
+            function renderIdeas() {
+                var list = document.getElementById('idea-list');
+                list.innerHTML = '';
+                var ideas = [];
+                try { ideas = JSON.parse(localStorage.getItem('IS_Ideas')) || []; } catch (err) { }
+
+                var myIdeas = ideas.filter(function (i) {
+                    return currentUser && i.user === currentUser.username;
+                });
+
+                myIdeas.sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
+
+                if (myIdeas.length === 0) {
+                    list.innerHTML = '<div class="card"><p style="text-align:center; color:#718093;">No ideas yet! Go protect one.</p></div>';
+                    return;
+                }
+
+                for (var i = 0; i < myIdeas.length; i++) {
+                    var idea = myIdeas[i];
+                    var item = document.createElement('div');
+                    item.className = 'idea-item';
+                    item.innerHTML = '<div class="title">' + idea.title + ' <span style="font-size:12px; background:#eee; padding:4px 8px; border-radius:12px; color:#8C7AE6; margin-left:8px;">' + idea.category + '</span></div>' +
+                        '<div class="meta"><span class="material-icons-outlined" style="font-size:14px; vertical-align:middle;">schedule</span> ' + idea.timestamp + ' • ID: ' + idea.id + '</div>' +
+                        '<div style="margin-bottom:15px; color:#2F3640;">' + idea.desc + '</div>' +
+                        '<div style="display:flex; gap:10px;">' +
+                        '<button class="btn btn-primary" style="padding: 8px 16px; width:auto; font-size:14px;" onclick="openCertificate(\'' + idea.id + '\')">View Certificate</button>' +
+                        '<button class="btn btn-outline" style="padding: 8px 16px; width:auto; font-size:14px;" onclick="deleteIdea(\'' + idea.id + '\')">Delete</button>' +
+                        '</div>';
+                    list.appendChild(item);
+                }
+            }
+        })();
+    </script>
+</body>
+
+</html>
